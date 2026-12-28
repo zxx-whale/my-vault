@@ -66,7 +66,6 @@
 - [[#窍门 101：pip 换源——国内开发者必备的镜像配置]]
 - [[#窍门 102：conda vs venv——数据科学 vs Web 开发的环境选择]]
 - [[#窍门 103：__pycache__ 和 .pyc——字节码缓存的管理与 .gitignore]]
-- [[#窍门 1：pathlib 替代 os.path —— 路径操作的现代写法]]
 - [[#窍门 2：argparse 入门 —— 让脚本接受命令行参数]]
 - [[#窍门 3：logging 替代 print —— 脚本可维护性的分水岭]]
 - [[#窍门 4：openpyxl 自动化 Excel —— 批量处理报表不用手动开]]
@@ -4312,53 +4311,6 @@ Python 模块包管理是"工程化"的第一步。下一步建议：
 1. **动手实践**：把你的牧医通后端项目用 `pyproject.toml` 整理一遍，替代零散的 requirements.txt
 2. **工具链升级**：安装 uv 体验极速包管理，对比 pip 的速度差异
 3. **深入学习**：下一期将进入「AI 开发实战（LangChain/RAG/FastAPI）」，把包管理知识用到 AI 项目中
-
----
-
-## 窍门 1：pathlib 替代 os.path —— 路径操作的现代写法
-
-**📍 场景还原**
-团队里有个同事在写文件整理脚本，用 `os.path.join()`、`os.path.exists()` 拼了十几行路径操作，代码里到处是字符串拼接，Windows/Mac 还偶尔出路径分隔符问题。领导 review 时说："你用 pathlib 试试？"
-
-**🔍 问题定位**
-`os.path` 是函数式 API，路径是纯字符串，操作分散在不同函数里。多个路径操作组合时代码可读性差，跨平台兼容需要额外处理。
-
-**💡 解决方案**
-
-| 对比维度 | os.path（旧写法） | pathlib（新写法） |
-|---------|-------------------|-------------------|
-| 路径拼接 | `os.path.join(a, b)` | `Path(a) / b` |
-| 判断存在 | `os.path.exists(p)` | `p.exists()` |
-| 取后缀 | `os.path.splitext(p)[1]` | `p.suffix` |
-| 读文件 | `open(p).read()` | `p.read_text()` |
-| 遍历目录 | `os.listdir(p)` | `p.iterdir()` |
-
-```python
-from pathlib import Path
-
-# ✅ 现代写法：链式调用，一行搞定
-downloads = Path.home() / "Downloads"
-for f in downloads.glob("*.pdf"):
-    target = downloads / "归档" / f"{f.stem}_archived{f.suffix}"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    f.rename(target)
-    print(f"已归档: {f.name}")
-
-# ✅ 读写文件也省心
-config = Path("config.json")
-data = config.read_text(encoding="utf-8")  # 自动关闭文件
-```
-
-**🧠 记忆锚点**：pathlib 把路径从"字符串"变成"对象"，`/` 就是拼路径，方法都挂对象上，代码量直接砍半。
-
-**⚠️ 踩坑提醒**：
-- `Path("/") / "home"` 在 Windows 上变成 `\home`，但传给系统命令时通常没问题
-- `Path` 不能直接用于 `open()` 之外的第三方库（如 pandas `read_csv`），需 `str(p)` 转换
-
-**难度标签**：⭐ 入门
-
----
-
 
 ---
 
